@@ -95,7 +95,8 @@
         <joint name="j_ant_tilt" value="0.9561"/>
     </group_state>
     <!--VIRTUAL JOINT: Purpose: this element defines a virtual joint between a robot link and an external frame of reference (considered fixed with respect to the robot)-->
-    <virtual_joint name="fixed_base" type="fixed" parent_frame="world" child_link="base_link"/>
+    <!--This joint only has an effect when freeze_base_link is false, because base_link is then the root link. It must be floating so that MoveIt tracks the lander's pose in the world via tf.-->
+    <virtual_joint name="floating_base" type="floating" parent_frame="world" child_link="base_link"/>
     <!--DISABLE COLLISIONS: By default it is assumed that any link of the robot could potentially come into collision with any other link in the robot. This tag disables collision checking between a specified pair of links. -->
     <disable_collisions link1="StereoCamera_head_link" link2="l_ant_foot" reason="Never"/>
     <disable_collisions link1="StereoCamera_head_link" link2="l_ant_panel" reason="Adjacent"/>
@@ -106,6 +107,7 @@
     <disable_collisions link1="StereoCamera_head_link" link2="lander_sample_dock0" reason="Never"/>
     <disable_collisions link1="base_link" link2="l_ant_foot" reason="Adjacent"/>
     <disable_collisions link1="base_link" link2="l_shou" reason="Adjacent"/>
+    <disable_collisions link1="base_link" link2="lander_feet" reason="Adjacent"/>
     <disable_collisions link1="base_link" link2="lander_sample_dock0" reason="Adjacent"/>
     <disable_collisions link1="l_ant_foot" link2="l_ant_panel" reason="Adjacent"/>
     <disable_collisions link1="l_ant_foot" link2="l_dist" reason="Never"/>

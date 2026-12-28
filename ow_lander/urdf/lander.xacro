@@ -91,19 +91,67 @@
       <plugin name="OWLightControlPlugin" filename="libOWLightControlPlugin.so" />
     </visual>
     <selfCollide>1</selfCollide>
-    <!-- If freezing the lander in place, turn off collisions with the terrain
-         because these collisions cause strange physics side effects. For this
-         to work, the terrain must use a different collide_bitmask. -->
-    <xacro:if value="$(arg freeze_base_link)">
+    <!-- Never collide this mesh with the terrain. It has ~28,000 triangles, and
+         testing them against a high-resolution heightmap takes so long that
+         simulation time effectively stops. When the lander is not frozen in
+         place it is supported by lander_feet instead. For this to work, the
+         terrain must use a different collide_bitmask. -->
+    <collision>
+      <surface>
+        <contact>
+          <collide_bitmask>0x0002</collide_bitmask>
+        </contact>
+      </surface>
+    </collision>
+  </gazebo>
+
+  <!-- Simplified collision geometry that supports the lander on the terrain when
+       it is not frozen in place. The link always exists because lander.srdf
+       refers to it, but it is empty when the lander is frozen.
+       Each box is inscribed in one of the round foot pads of base_link.STL.
+       Small boxes are used because the cost of colliding with a high-resolution
+       heightmap grows with footprint, and ODE is far slower at colliding it
+       with cylinders and spheres. -->
+  <xacro:macro name="lander_foot_collision" params="x y">
+    <collision>
+      <origin xyz="${x} ${y} -0.115" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.1 0.1 0.12"/>
+      </geometry>
+    </collision>
+  </xacro:macro>
+  <link name="lander_feet">
+    <xacro:unless value="$(arg freeze_base_link)">
+      <xacro:lander_foot_collision x="1.066" y="1.066"/>
+      <xacro:lander_foot_collision x="1.066" y="-1.066"/>
+      <xacro:lander_foot_collision x="-1.066" y="1.066"/>
+      <xacro:lander_foot_collision x="-1.066" y="-1.066"/>
+    </xacro:unless>
+  </link>
+  <joint name="lander_feet_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lander_feet"/>
+  </joint>
+  <xacro:unless value="$(arg freeze_base_link)">
+    <gazebo reference="lander_feet">
       <collision>
+        <max_contacts>1</max_contacts>
         <surface>
           <contact>
-            <collide_bitmask>0x0002</collide_bitmask>
+            <collide_bitmask>0x0001</collide_bitmask> <!-- Enable collision with the terrain by matching the bitmask -->
+            <!-- The feet may spawn slightly below the surface. Damped contacts
+                 ease them out of the terrain; ODE's near-rigid defaults would
+                 launch the lander. -->
+            <ode>
+              <kp>1e6</kp>
+              <kd>1e5</kd>
+            </ode>
           </contact>
         </surface>
       </collision>
-    </xacro:if>
-  </gazebo>
+    </gazebo>
+  </xacro:unless>
+
   <link name="l_shou">
     <inertial>
       <origin
