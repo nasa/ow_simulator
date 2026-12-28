@@ -14,6 +14,7 @@
   <arg name="init_R" default="0.191"/>
   <arg name="init_P" default="0.097"/>
   <arg name="init_Y" default="0.035"/>
+  <arg name="freeze_base_link" default="true"/>
   
   <include file="$(find ow)/launch/common.launch" >
     <arg name="gazebo_launch_file" value="$(arg gazebo_launch_file)" />
@@ -24,7 +25,7 @@
     <arg name="init_R" value="$(arg init_R)"/>
     <arg name="init_P" value="$(arg init_P)"/>
     <arg name="init_Y" value="$(arg init_Y)"/>
-    <arg name="freeze_base_link" value="true"/>
+    <arg name="freeze_base_link" value="$(arg freeze_base_link)"/>
     <arg name="arm_sim_enable" value="$(arg arm_sim_enable)"/>
     <arg name="gazebo" value="$(arg gazebo)"/>
     <arg name="gzclient" value="$(arg gzclient)"/>

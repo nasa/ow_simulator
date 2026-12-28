@@ -45,8 +45,15 @@
        these positions if Gazebo is started paused and then we start it here
        with the -unpause flag.
        https://answers.ros.org/question/216420/initial-joint-angles -->
+  <!-- When the lander is frozen its initial pose is applied by the joint that
+       fixes it to the world in lander.xacro. Otherwise there is no such joint,
+       so the pose must be given to spawn_model. -->
+  <arg name="spawn_pose" value="" if="$(arg freeze_base_link)" />
+  <arg name="spawn_pose" unless="$(arg freeze_base_link)"
+    value="-x $(arg init_x) -y $(arg init_y) -z $(arg init_z)
+           -R $(arg init_R) -P $(arg init_P) -Y $(arg init_Y)" />
   <node name="lander_model" pkg="gazebo_ros" type="spawn_model" output="screen"
-    args="-urdf -param robot_description -model lander
+    args="-urdf -param robot_description -model lander $(arg spawn_pose)
     -J j_shou_yaw $(arg stowed_shou_yaw)
     -J j_shou_pitch $(arg stowed_shou_pitch)
     -J j_prox_pitch $(arg stowed_prox_pitch)

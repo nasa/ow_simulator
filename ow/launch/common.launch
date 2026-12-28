@@ -63,13 +63,14 @@
   </include>
 
   <!-- == add lander to tf-tree ==================== -->
-  <!-- This is necessary for rviz but not gazebo. We only do this if
-    freeze_base_link=false. If true, the same link is made with a fixed joint in
+  <!-- This is necessary for rviz and arm planning but not gazebo. We only do this
+    if freeze_base_link=false, in which case the lander can move, so its pose is
+    tracked in gazebo. If true, the same link is made with a fixed joint in
     lander.xacro. Rigidly fixing a robot to the world requires the name "world"
     and is explained here http://gazebosim.org/tutorials/?tut=ros_urdf#RigidlyFixingAModeltotheWorld
     and here http://sdformat.org/tutorials?tut=pose_frame_semantics&cat=specification&#specifying-parent-and-child-link-names-for-joints-in-sdf-1-4 -->
-  <node name="world_to_base_link" pkg="tf" type="static_transform_publisher"
-    args="0 0 0 0 0 0 world base_link 1000" unless="$(arg freeze_base_link)"/>
+  <node name="world_to_base_link" pkg="ow_lander" type="base_link_tf_publisher.py"
+    output="screen" unless="$(arg freeze_base_link)"/>
 
   <!-- Start power_system_node -->
   <node name="power_system_node" pkg="ow_power_system" type="power_system_node" output="screen" />

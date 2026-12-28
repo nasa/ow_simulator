@@ -74,6 +74,10 @@ class OWArmInterface(metaclass = Singleton):
     self.move_group_grinder = moveit_commander.MoveGroupCommander('grinder')
     self.move_group_scoop.set_pose_reference_frame(DEFAULT_PLANNING_FRAME)
     self.move_group_grinder.set_pose_reference_frame(DEFAULT_PLANNING_FRAME)
+    # Start MoveIt's state monitor now instead of upon the first query. When the
+    # lander is not frozen in place, a query made just as the monitor starts can
+    # return before joint positions are received, with all joints set to zero.
+    self.robot.get_current_state()
 
   def _stop_arm_if_fault(self, _feedback=None):
     """Ticks the stop flag when arm should stop due to a fault."""
